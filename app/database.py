@@ -2,6 +2,7 @@
 from motor.motor_asyncio import AsyncIOMotorClient, AsyncIOMotorDatabase
 from typing import Optional
 from app.config import get_settings
+import certifi
 
 settings = get_settings()
 
@@ -18,7 +19,11 @@ db = Database()
 
 async def connect_to_mongo():
     """Establish MongoDB connection."""
-    db.client = AsyncIOMotorClient(settings.mongodb_url)
+    # Use certifi for SSL certificates (required for cloud deployments)
+    db.client = AsyncIOMotorClient(
+        settings.mongodb_url,
+        tlsCAFile=certifi.where()
+    )
     db.db = db.client[settings.database_name]
     
     # Create indexes for better query performance
